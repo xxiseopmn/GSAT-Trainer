@@ -1,1 +1,15 @@
-{"name": "GSAT Training Lab", "short_name": "GSAT", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f3f6fb", "theme_color": "#2459dd", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+{
+  "id": "./",
+  "name": "GSAT 통합 실전 트레이너",
+  "short_name": "GSAT",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#2459dd",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
