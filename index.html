@@ -13,11 +13,11 @@ button,.choice{min-height:44px}
   .field input,.field select,textarea{font-size:16px}
 }
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2459dd"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="GSAT"></head><body><main class="app"><header class="top"><div><div class="brand">GSAT <span style="color:var(--blue)">통합 실전 트레이너</span></div><div class="sub">50문제 완주 · 47문제 이상 정답 · 정확도 유지와 최단 풀이 훈련</div></div><div class="flex"><span class="pill" id="dateBadge"></span><button id="exportBtn">기록 내보내기</button><label class="mini" style="cursor:pointer;border:1px solid var(--line);padding:10px;border-radius:9px">기록 가져오기<input hidden type="file" id="importFile" accept="application/json"></label></div></header>
-<nav class="tabs" id="tabs"><button data-tab="home" class="active">대시보드</button><button data-tab="solve">문제 풀기</button><button data-tab="records">기록·분석</button><button data-tab="bank">세트 관리</button></nav>
+<nav class="tabs" id="tabs"><button data-tab="home" class="active">대시보드</button><button data-tab="solve">문제 풀기</button><button data-tab="records">기록·분석</button><button data-tab="bank">문제은행</button></nav>
 <section id="home" class="view"><div class="grid"><div class="card"><small>목표 정답률</small><b>94%</b><small>50문제 중 최소 47문제</small></div><div class="card"><small>최근 정답률</small><b id="recentAccuracy">—</b><small>마지막 완료 세트</small></div><div class="card"><small>최근 평균 소요 시간</small><b id="recentTime">—</b><small>문항당 평균</small></div><div class="card"><small>완료 세트</small><b id="doneCount">0</b><small>브라우저에 기록 저장</small></div></div><div class="panel"><div class="flex space"><div><h2>오늘의 새로운 50문제</h2><div class="muted small">날짜별 Seed로 생성되는 결정적 세트 · 동일 날짜에는 같은 세트</div></div><span id="todayState" class="pill"></span></div><div class="flex" style="margin-top:18px"><button class="primary" id="todayExam">오늘 실전 모드 시작</button><button id="todayPractice">오늘 연습 모드 시작</button></div></div><div class="panel"><h2>영역별 집중 훈련</h2><div class="flex"><label class="field">영역<select id="areaPick"><option>자료해석</option><option>조건추리</option><option>도식추리</option><option>언어논리</option><option>응용계산</option><option>언어추리</option><option>도형추리</option></select></label><label class="field">문항 수<select id="countPick"><option>10</option><option>20</option><option>30</option><option>50</option></select></label><label class="field">제한 시간(분)<input id="focusLimit" type="number" min="1" value="15"></label><button id="focusExam" class="primary">집중 실전</button><button id="focusPractice">집중 연습</button></div></div><div class="two"><div class="panel"><h2>학습 방식</h2><p><b>실전 모드</b>는 제한 시간과 50문제 일괄 채점을 적용합니다. 제출 전에는 정답과 해설을 볼 수 없습니다.</p><p><b>연습 모드</b>는 문제별 제출 후 정답, 최단 풀이, 시간 단축 판단 기준, 오답 원인을 즉시 볼 수 있습니다.</p></div><div class="panel"><h2>학습 우선순위</h2><div id="homeWeak">아직 분석할 기록이 없습니다.</div></div></div></section>
 <section id="solve" class="view hidden"><div class="panel"><div class="flex space"><div class="flex"><span id="modePill" class="pill"></span><b id="setTitle"></b><span id="progressText" class="muted small"></span></div><div class="flex"><span class="timer" id="timer">00:00</span><button id="pauseBtn">일시정지</button><button id="finishBtn" class="primary">세트 제출</button></div></div><div class="bar" style="margin-top:15px"><div class="fill" id="progressFill" style="width:0"></div></div></div><div class="question-layout"><aside class="panel" style="align-self:start"><h3>문항 이동</h3><div class="nums" id="numGrid"></div><div class="small muted" style="margin-top:13px">연습: 제출한 문제만 해설 공개<br>실전: 세트 제출 후 해설 공개</div></aside><article class="panel"><div class="flex space"><div><span id="qType" class="pill"></span><span id="qNum" class="small muted" style="margin-left:8px"></span></div><span id="qClock" class="small muted"></span></div><div id="questionText" class="problem"></div><div id="choices"></div><div class="flex space" style="margin-top:18px"><button id="prevBtn">이전 문제</button><div class="flex"><button id="qSubmit" class="primary">이 문제 제출·해설 확인</button><button id="nextBtn">다음 문제</button></div></div><div id="answerBox" class="answer-box hidden"></div><div style="margin-top:20px"><h3>내 풀이 메모</h3><textarea aria-label="내 풀이 메모" id="memo" placeholder="분기 조건, 제거한 경우의 수, 다음에 단축할 판단 기준을 기록하세요."></textarea></div><div id="reasonArea" class="hidden" style="margin-top:14px"><label class="field">오답 원인 분류<select id="reason"><option value="">선택하지 않음</option><option>조건 누락</option><option>경우의 수 누락</option><option>논리 역추론 오류</option><option>순서·위치 혼동</option><option>시간 압박</option><option>계산·표기 실수</option><option>찍기·확신 부족</option></select></label></div></article></div></section>
 <section id="records" class="view hidden"><div class="panel"><h2>유형별 성과</h2><div id="typeStats"></div></div><div class="two"><div class="panel"><h2>취약 유형</h2><div id="weakList"></div></div><div class="panel"><h2>오답 원인</h2><div id="reasonList"></div></div></div><div class="panel"><h2>최근 기록</h2><div style="overflow:auto"><table><thead><tr><th>완료 일시</th><th>세트</th><th>모드</th><th>정답</th><th>정답률</th><th>시간</th><th>목표</th><th>동작</th></tr></thead><tbody id="historyRows"></tbody></table></div></div><div class="panel"><h2>오답 재훈련</h2><p class="muted small">최근 틀린 문제를 다시 풀되, 이전 답변은 초기화합니다. 재훈련 성과는 별도로 저장됩니다.</p><button class="primary" id="retryWrong">틀린 문제만 다시 풀기</button> <button id="retrySlow">정답이지만 느린 문제 재훈련</button></div></section>
-<section id="bank" class="view hidden"><div class="panel"><h2>세트 생성·설정</h2><div class="flex"><label class="field">생성 날짜<input type="date" id="daySelect"></label><label class="field">제한 시간 (분)<input type="number" id="limitInput" min="5" max="180" value="60"></label><label class="field">모드<select id="modeSelect"><option value="exam">실전 모드</option><option value="practice">연습 모드</option></select></label><button class="primary" id="createSet">세트 시작</button></div><p class="notice">새 날짜를 선택하면 새로운 Seed로 50문제를 구성합니다. 날짜 기반 생성이므로 인터넷 없이도 사용할 수 있으며, 실제 GSAT 기출문제가 아닌 훈련용 생성 문제입니다.</p></div><div class="panel"><h2>직접 문제 세트 추가</h2><p class="small muted">JSON으로 50문항을 추가하세요. 각 문제에는 유형, 문제, 선택지 4개, 정답 인덱스(0–3), 해설 및 최단 풀이가 필요합니다.</p><textarea id="customJson" style="min-height:130px" placeholder='[{"type":"순서배열","question":"...","choices":["...","...","...","..."],"answer":0,"solution":"...","shortcut":"...","criterion":"..."}, ... 총 50문항]'></textarea><div class="flex"><button id="uploadSet">50문항 추가</button><span id="uploadFeedback" class="small muted"></span></div></div><div class="panel"><h2>저장된 세트</h2><div id="setRows"></div></div></section><div class="footer">개인 학습 도구 · 모든 기록은 이 브라우저의 localStorage에 저장됩니다. 날짜별 세트는 기기에서 생성됩니다. 중요한 기록은 JSON으로 백업하세요.</div></main>
+<section id="bank" class="view hidden"><div class="panel"><h2>내 문제은행</h2><p class="muted small">이 기기에 저장한 세트와 자체 제작 문제를 풀 수 있어요.</p><div id="setRows"></div></div><div class="panel"><h2>세트 생성·설정</h2><div class="flex"><label class="field">생성 날짜<input type="date" id="daySelect"></label><label class="field">제한 시간 (분)<input type="number" id="limitInput" min="5" max="180" value="60"></label><label class="field">모드<select id="modeSelect"><option value="exam">실전 모드</option><option value="practice">연습 모드</option></select></label><button class="primary" id="createSet">세트 시작</button></div><p class="notice">새 날짜를 선택하면 새로운 Seed로 50문제를 구성합니다. 날짜 기반 생성이므로 인터넷 없이도 사용할 수 있으며, 실제 GSAT 기출문제가 아닌 훈련용 생성 문제입니다.</p></div><div class="panel"><h2>직접 문제 세트 추가</h2><p class="small muted">JSON으로 1~50문항을 추가하세요. 선택지는 4개 또는 5개이며 정답 번호는 0부터 시작합니다.</p><textarea id="customJson" style="min-height:130px" placeholder='[{"type":"순서배열","question":"...","choices":["...","...","...","..."],"answer":0,"solution":"...","shortcut":"...","criterion":"..."}]'></textarea><div class="flex"><button id="uploadSet">세트 저장</button><span id="uploadFeedback" class="small muted"></span></div></div></section><div class="footer">개인 학습 도구 · 모든 기록은 이 브라우저의 localStorage에 저장됩니다. 날짜별 세트는 기기에서 생성됩니다. 중요한 기록은 JSON으로 백업하세요.</div></main>
 <script>
 'use strict';
 const KEY='gsat-integrated-v2',TYPES=['순서배열','자리배치','참·거짓','일대일 대응','조건분기','자료해석','조건추리','도식추리','언어논리','응용계산','언어추리','도형추리'];const dateFormatter = new Intl.DateTimeFormat('en-CA', {
@@ -87,7 +87,30 @@ const qs = plan.map((type,i) => {
   seen.add(signature);
   return {...q,id:`v3-${date}-${area}-${count}-${i}`};
 });return{id:`v3:${date}:${area}:${count}`,title:`${date} · ${area} ${qs.length}문제`,date,questions:qs}}
+const pilot = {
+  id: 'pilot:1',
+  title: '자체 제작 01 · 응용계산과 조건추리',
+  questions: [
+    {
+      id: 'pilot:1:1', type: '응용계산',
+      question: '두 생산라인의 지난달 합격품은 총 1,800개였다. 이번 달 A라인의 합격품은 15% 늘고 B라인은 10% 줄어 두 라인의 합계가 70개 늘었다. 이번 달 B라인의 합격률이 96%라면 이번 달 B라인의 전체 검사 수량은?',
+      choices: ['675개', '720개', '750개', '800개', '960개'], answer: 2,
+      solution: '지난달 B라인 합격품을 x라 두면 0.15(1800−x)−0.1x=70이므로 x=800이다. 이번 달 합격품은 720개, 검사 수량은 720÷0.96=750개다.',
+      shortcut: '모두 15% 늘었다고 가정하면 증가량은 270개다. 실제와의 차이 200개를 25%p 차이로 나누면 지난달 B가 800개다.',
+      criterion: '증감률은 지난달 합격품을 기준으로 하고, 합격률은 이번 달 검사 수량을 기준으로 한다.'
+    },
+    {
+      id: 'pilot:1:2', type: '조건추리',
+      question: '가, 나, 다, 라, 마, 바, 사가 한 번씩 순서대로 발표한다. 항상 참인 것은?\n• 가보다 먼저 발표한 사람 수와 나보다 늦게 발표한 사람 수는 같다.\n• 다는 라의 바로 앞이다.\n• 마와 바 사이에는 두 명이 있다.\n• 사는 마보다 먼저, 나는 바보다 먼저 발표한다.',
+      choices: ['사는 다보다 먼저다.', '마는 바보다 먼저다.', '나는 바의 바로 앞이다.', '라는 사보다 먼저다.', '바는 가보다 먼저다.'], answer: 4,
+      solution: '가능한 순서는 다라나바가사마, 나사마다라바가, 나사바다라마가 세 가지다. 첫 배열로 ①②를, 둘째 배열로 ③④를 지울 수 있다.',
+      shortcut: '나와 가의 자리 합은 8이다. ⑤가 거짓이면 바는 두 사람보다 모두 뒤이므로 (1,7)은 제외된다. (2,6)이면 바7, 마4가 되어 다라 블록이 들어갈 수 없다. (3,5)이면 바6은 마3과 충돌하고 바7이면 마4로 사가 들어갈 자리가 없다.',
+      criterion: '순서가 바뀌어도 성립하는 대칭 자리 쌍을 먼저 고정하고, 선지의 반례가 가능한지 확인한다.'
+    }
+  ]
+};
 function getSet(id) {
+  if (id === pilot.id) return pilot;
   if(id.startsWith('v3:')){
     const [,date,area,count]=id.split(':');
     return makeSet(date,area,Number(count));
@@ -150,8 +173,44 @@ for(const h of db.history){
     if(slow ? correct && p.time>(targets[p.type]||72) : !correct)wrong.push(p.question);
   }
 }if(!wrong.length){alert(slow?'재훈련할 느린 정답이 없습니다.':'재훈련할 오답이 없습니다.');return}start({id:'review',title:slow?'느린 정답':'오답',questions:wrong},'practice',wrong)}
-function renderSets(){const ids=new Set([makeSet(today()).id,...db.history.map(h=>h.setId),...db.custom.map(c=>c.id)]);document.getElementById('setRows').innerHTML=[...ids].filter(id=>getSet(id)).map(id=>{const s=getSet(id);return `<div class="flex space" style="padding:12px;border-bottom:1px solid var(--line)"><div><b>${esc(s.title)}</b><div class="small muted">${s.questions.length}문제 · 완료 기록 ${db.history.filter(h=>h.setId===id&&!h.retraining).length}회</div></div><div class="flex"><button data-play="${esc(id)}" data-mode="practice">연습</button><button data-play="${esc(id)}" data-mode="exam">실전</button></div></div>`}).join('');document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>start(getSet(b.dataset.play),b.dataset.mode))}
-function uploadSet(){const feedback=document.getElementById('uploadFeedback');try{const qs=JSON.parse(document.getElementById('customJson').value);if(!Array.isArray(qs)||qs.length!==50)throw Error('정확히 50문항이 필요합니다.');for(let i=0;i<50;i++){const q=qs[i];if(!q||typeof q.question!=='string'||!Array.isArray(q.choices)||q.choices.length!==4||q.choices.some(c=>typeof c!=='string')||!Number.isInteger(q.answer)||q.answer<0||q.answer>3||!q.type||!q.solution||!q.shortcut||!q.criterion)throw Error(`${i+1}번 문항의 필드를 확인하세요.`)}const id='custom:'+Date.now(),set={id,title:`사용자 추가 세트 ${new Date().toLocaleString('ko-KR')}`,questions:qs.map((q,i)=>({...q,id:id+'-'+(i+1)}))};db.custom.unshift(set);save();feedback.textContent='50문항이 저장되었습니다.';document.getElementById('customJson').value='';renderSets()}catch(e){feedback.textContent='추가 실패: '+e.message}}
+function renderSets(){const ids=new Set([...db.custom.map(c=>c.id),pilot.id,makeSet(today()).id,...db.history.map(h=>h.setId)]);document.getElementById('setRows').innerHTML=[...ids].filter(id=>getSet(id)).map(id=>{const s=getSet(id);return `<div class="flex space" style="padding:12px;border-bottom:1px solid var(--line)"><div><b>${esc(s.title)}</b><div class="small muted">${s.questions.length}문제 · 완료 기록 ${db.history.filter(h=>h.setId===id&&!h.retraining).length}회</div></div><div class="flex"><button data-play="${esc(id)}" data-mode="practice">연습</button><button data-play="${esc(id)}" data-mode="exam">실전</button></div></div>`}).join('');document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>start(getSet(b.dataset.play),b.dataset.mode))}
+function validateQuestions(questions) {
+  if (!Array.isArray(questions) || questions.length < 1 || questions.length > 50) {
+    throw Error('한 세트에 1~50문항을 넣어주세요.');
+  }
+  const hasText = value => typeof value === 'string' && value.trim().length > 0;
+  questions.forEach((q, index) => {
+    const validChoices = Array.isArray(q?.choices) && [4, 5].includes(q.choices.length)
+      && q.choices.every(hasText) && new Set(q.choices.map(c => c.trim())).size === q.choices.length;
+    const validTable = q?.table == null || (Array.isArray(q.table) && q.table.every(Array.isArray));
+    if (!validChoices || !validTable || !Number.isInteger(q.answer) ||
+        q.answer < 0 || q.answer >= q.choices.length ||
+        ![q.type, q.question, q.solution, q.shortcut, q.criterion].every(hasText)) {
+      throw Error((index + 1) + '번 문항의 필드를 확인하세요.');
+    }
+  });
+}
+function uploadSet() {
+  const feedback = document.getElementById('uploadFeedback');
+  const input = document.getElementById('customJson');
+  try {
+    const questions = JSON.parse(input.value);
+    validateQuestions(questions);
+    const id = 'custom:' + crypto.randomUUID();
+    const set = {
+      id, title: '개인 세트 ' + new Date().toLocaleString('ko-KR'),
+      questions: questions.map((q, i) => ({...q, id: id + '-' + (i + 1)}))
+    };
+    const next = {...db, custom: [set, ...db.custom]};
+    localStorage.setItem(KEY, JSON.stringify(next));
+    db = next;
+    input.value = '';
+    feedback.textContent = questions.length + '문항이 저장되었습니다.';
+    renderSets();
+  } catch (err) {
+    feedback.textContent = '추가 실패: ' + err.message;
+  }
+}
 async function importData(e){const file=e.target.files[0];if(!file)return;try{const x=JSON.parse(await file.text());if(!Array.isArray(x.history)||!Array.isArray(x.custom))throw Error('형식 오류');if(confirm('현재 기록을 가져온 파일로 교체합니다. 계속할까요?')){db={history:x.history,custom:x.custom,limit:Number(x.limit)||60};save();renderHome();renderRecords();renderSets();alert('기록을 가져왔습니다.')}}catch(err){alert('파일 오류: '+err.message)}e.target.value=''}
 init();
 window.addEventListener('pageshow', refreshDate);
