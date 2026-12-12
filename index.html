@@ -12,12 +12,27 @@ button,.choice{min-height:44px}
   .question-layout aside{order:1}
   .field input,.field select,textarea{font-size:16px}
 }
-</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2459dd"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="GSAT"></head><body><main class="app"><header class="top"><div><div class="brand">GSAT <span style="color:var(--blue)">통합 실전 트레이너</span></div><div class="sub">50문제 완주 · 47문제 이상 정답 · 정확도 유지와 최단 풀이 훈련</div></div><div class="flex"><span class="pill" id="dateBadge"></span><button id="exportBtn">기록 내보내기</button><label class="mini" style="cursor:pointer;border:1px solid var(--line);padding:10px;border-radius:9px">기록 가져오기<input hidden type="file" id="importFile" accept="application/json"></label></div></header>
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2459dd"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="GSAT"><style>
+.paperRow{border-top:1px solid var(--line);padding:14px 0}
+.paperView{max-height:59dvh;overflow:auto;background:#f4f6fb;line-height:1;margin-top:8px;text-align:center}
+.paperView img{display:block;margin:0 auto;width:100%;max-width:920px;cursor:zoom-in}
+.paperView img.zoomed{width:1270px;max-width:none;cursor:zoom-out}
+.paperView .flex{justify-content:center;padding:8px}
+.paperChoices{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.paperChoices .choice{justify-content:center;align-items:center;padding:6px;gap:5px}
+.withPaper .problem{margin:6px 0;font-size:15px}
+.withPaper .nums button:disabled{opacity:.35}
+#paperBreak:not([hidden]){position:fixed;inset:0;z-index:999;display:grid;place-content:center;background:var(--bg);text-align:center}
+@media(max-width:850px){.withPaper .question-layout article{order:-1}.paperView{max-height:54dvh}}
+</style></head><body><main class="app"><header class="top"><div><div class="brand">GSAT <span style="color:var(--blue)">통합 실전 트레이너</span></div><div class="sub">50문제 완주 · 47문제 이상 정답 · 정확도 유지와 최단 풀이 훈련</div></div><div class="flex"><span class="pill" id="dateBadge"></span><button id="exportBtn">기록 내보내기</button><label class="mini" style="cursor:pointer;border:1px solid var(--line);padding:10px;border-radius:9px">기록 가져오기<input hidden type="file" id="importFile" accept="application/json"></label></div></header>
 <nav class="tabs" id="tabs"><button data-tab="home" class="active">대시보드</button><button data-tab="solve">문제 풀기</button><button data-tab="records">기록·분석</button><button data-tab="bank">문제은행</button></nav>
-<section id="home" class="view"><div class="panel"><div class="flex space"><div><b>개인 문제은행</b><div class="small muted" id="cloudStatus" role="status">이 기기에만 저장 중</div></div><div class="flex"><button id="connectCloud">Google로 연결</button><button id="disconnectCloud" hidden>연결 해제</button></div></div><p class="small muted">연결하면 개인 세트와 풀이 기록을 계정에 병합합니다. 연결을 해제해도 이 기기에 사본이 남습니다.</p></div><div class="grid"><div class="card"><small>목표 정답률</small><b>94%</b><small>50문제 중 최소 47문제</small></div><div class="card"><small>최근 정답률</small><b id="recentAccuracy">—</b><small>마지막 완료 세트</small></div><div class="card"><small>최근 평균 소요 시간</small><b id="recentTime">—</b><small>문항당 평균</small></div><div class="card"><small>완료 세트</small><b id="doneCount">0</b><small>브라우저에 기록 저장</small></div></div><div class="panel"><div class="flex space"><div><h2>오늘의 새로운 50문제</h2><div class="muted small">날짜별 Seed로 생성되는 결정적 세트 · 동일 날짜에는 같은 세트</div></div><span id="todayState" class="pill"></span></div><div class="flex" style="margin-top:18px"><button class="primary" id="todayExam">오늘 실전 모드 시작</button><button id="todayPractice">오늘 연습 모드 시작</button></div></div><div class="panel"><h2>영역별 집중 훈련</h2><div class="flex"><label class="field">영역<select id="areaPick"><option>자료해석</option><option>조건추리</option><option>도식추리</option><option>언어논리</option><option>응용계산</option><option>언어추리</option><option>도형추리</option></select></label><label class="field">문항 수<select id="countPick"><option>10</option><option>20</option><option>30</option><option>50</option></select></label><label class="field">제한 시간(분)<input id="focusLimit" type="number" min="1" value="15"></label><button id="focusExam" class="primary">집중 실전</button><button id="focusPractice">집중 연습</button></div></div><div class="two"><div class="panel"><h2>학습 방식</h2><p><b>실전 모드</b>는 제한 시간과 50문제 일괄 채점을 적용합니다. 제출 전에는 정답과 해설을 볼 수 없습니다.</p><p><b>연습 모드</b>는 문제별 제출 후 정답, 최단 풀이, 시간 단축 판단 기준, 오답 원인을 즉시 볼 수 있습니다.</p></div><div class="panel"><h2>학습 우선순위</h2><div id="homeWeak">아직 분석할 기록이 없습니다.</div></div></div></section>
-<section id="solve" class="view hidden"><div class="panel"><div class="flex space"><div class="flex"><span id="modePill" class="pill"></span><b id="setTitle"></b><span id="progressText" class="muted small"></span></div><div class="flex"><span class="timer" id="timer">00:00</span><button id="pauseBtn">일시정지</button><button id="finishBtn" class="primary">세트 제출</button></div></div><div class="bar" style="margin-top:15px"><div class="fill" id="progressFill" style="width:0"></div></div></div><div class="question-layout"><aside class="panel" style="align-self:start"><h3>문항 이동</h3><div class="nums" id="numGrid"></div><div class="small muted" style="margin-top:13px">연습: 제출한 문제만 해설 공개<br>실전: 세트 제출 후 해설 공개</div></aside><article class="panel"><div class="flex space"><div><span id="qType" class="pill"></span><span id="qNum" class="small muted" style="margin-left:8px"></span></div><span id="qClock" class="small muted"></span></div><div id="questionText" class="problem"></div><div id="choices"></div><div class="flex space" style="margin-top:18px"><button id="prevBtn">이전 문제</button><div class="flex"><button id="qSubmit" class="primary">이 문제 제출·해설 확인</button><button id="nextBtn">다음 문제</button></div></div><div id="answerBox" class="answer-box hidden"></div><div style="margin-top:20px"><h3>내 풀이 메모</h3><textarea aria-label="내 풀이 메모" id="memo" placeholder="분기 조건, 제거한 경우의 수, 다음에 단축할 판단 기준을 기록하세요."></textarea></div><div id="reasonArea" class="hidden" style="margin-top:14px"><label class="field">오답 원인 분류<select id="reason"><option value="">선택하지 않음</option><option>조건 누락</option><option>경우의 수 누락</option><option>논리 역추론 오류</option><option>순서·위치 혼동</option><option>시간 압박</option><option>계산·표기 실수</option><option>찍기·확신 부족</option></select></label></div></article></div></section>
+<section id="home" class="view"><div class="panel"><div class="flex space"><div><b>개인 문제은행</b><div class="small muted" id="cloudStatus" role="status">이 기기에만 저장 중</div></div><div class="flex"><button id="openPapers" class="primary">실전 문제은행</button><button id="connectCloud">Google로 연결</button><button id="disconnectCloud" hidden>연결 해제</button></div></div><p class="small muted">연결하면 개인 세트와 풀이 기록을 계정에 병합합니다. 연결을 해제해도 이 기기에 사본이 남습니다.</p></div><div class="grid"><div class="card"><small>목표 정답률</small><b>94%</b><small>50문제 중 최소 47문제</small></div><div class="card"><small>최근 정답률</small><b id="recentAccuracy">—</b><small>마지막 완료 세트</small></div><div class="card"><small>최근 평균 소요 시간</small><b id="recentTime">—</b><small>문항당 평균</small></div><div class="card"><small>완료 세트</small><b id="doneCount">0</b><small>브라우저에 기록 저장</small></div></div><div class="panel"><div class="flex space"><div><h2>오늘의 새로운 50문제</h2><div class="muted small">날짜별 Seed로 생성되는 결정적 세트 · 동일 날짜에는 같은 세트</div></div><span id="todayState" class="pill"></span></div><div class="flex" style="margin-top:18px"><button class="primary" id="todayExam">오늘 실전 모드 시작</button><button id="todayPractice">오늘 연습 모드 시작</button></div></div><div class="panel"><h2>영역별 집중 훈련</h2><div class="flex"><label class="field">영역<select id="areaPick"><option>자료해석</option><option>조건추리</option><option>도식추리</option><option>언어논리</option><option>응용계산</option><option>언어추리</option><option>도형추리</option></select></label><label class="field">문항 수<select id="countPick"><option>10</option><option>20</option><option>30</option><option>50</option></select></label><label class="field">제한 시간(분)<input id="focusLimit" type="number" min="1" value="15"></label><button id="focusExam" class="primary">집중 실전</button><button id="focusPractice">집중 연습</button></div></div><div class="two"><div class="panel"><h2>학습 방식</h2><p><b>실전 모드</b>는 제한 시간과 50문제 일괄 채점을 적용합니다. 제출 전에는 정답과 해설을 볼 수 없습니다.</p><p><b>연습 모드</b>는 문제별 제출 후 정답, 최단 풀이, 시간 단축 판단 기준, 오답 원인을 즉시 볼 수 있습니다.</p></div><div class="panel"><h2>학습 우선순위</h2><div id="homeWeak">아직 분석할 기록이 없습니다.</div></div></div></section>
+<div id="paperBreak" hidden><h2>수리 제출 완료</h2><p>휴식 후 추리 30문항을 시작해요.</p><h2 id="breakTime">05:00</h2><button class="primary" id="resumePaper">바로 시작</button></div><section id="solve" class="view hidden"><div class="panel"><div class="flex space"><div class="flex"><span id="modePill" class="pill"></span><b id="setTitle"></b><span id="progressText" class="muted small"></span></div><div class="flex"><span class="timer" id="timer">00:00</span><button id="pauseBtn">일시정지</button><button id="finishBtn" class="primary">세트 제출</button></div></div><div class="bar" style="margin-top:15px"><div class="fill" id="progressFill" style="width:0"></div></div></div><div class="question-layout"><aside class="panel" style="align-self:start"><h3>문항 이동</h3><div class="nums" id="numGrid"></div><div class="small muted" style="margin-top:13px">연습: 제출한 문제만 해설 공개<br>실전: 세트 제출 후 해설 공개</div></aside><article class="panel"><div class="flex space"><div><span id="qType" class="pill"></span><span id="qNum" class="small muted" style="margin-left:8px"></span></div><span id="qClock" class="small muted"></span></div><div id="questionText" class="problem"></div><div id="choices"></div><div class="flex space" style="margin-top:18px"><button id="prevBtn">이전 문제</button><div class="flex"><button id="qSubmit" class="primary">이 문제 제출·해설 확인</button><button id="nextBtn">다음 문제</button></div></div><div id="answerBox" class="answer-box hidden"></div><div style="margin-top:20px"><h3>내 풀이 메모</h3><textarea aria-label="내 풀이 메모" id="memo" placeholder="분기 조건, 제거한 경우의 수, 다음에 단축할 판단 기준을 기록하세요."></textarea></div><div id="reasonArea" class="hidden" style="margin-top:14px"><label class="field">오답 원인 분류<select id="reason"><option value="">선택하지 않음</option><option>조건 누락</option><option>경우의 수 누락</option><option>논리 역추론 오류</option><option>순서·위치 혼동</option><option>시간 압박</option><option>계산·표기 실수</option><option>찍기·확신 부족</option></select></label></div></article></div></section>
 <section id="records" class="view hidden"><div class="panel"><h2>유형별 성과</h2><div id="typeStats"></div></div><div class="two"><div class="panel"><h2>취약 유형</h2><div id="weakList"></div></div><div class="panel"><h2>오답 원인</h2><div id="reasonList"></div></div></div><div class="panel"><h2>최근 기록</h2><div style="overflow:auto"><table><thead><tr><th>완료 일시</th><th>세트</th><th>모드</th><th>정답</th><th>정답률</th><th>시간</th><th>목표</th><th>동작</th></tr></thead><tbody id="historyRows"></tbody></table></div></div><div class="panel"><h2>오답 재훈련</h2><p class="muted small">최근 틀린 문제를 다시 풀되, 이전 답변은 초기화합니다. 재훈련 성과는 별도로 저장됩니다.</p><button class="primary" id="retryWrong">틀린 문제만 다시 풀기</button> <button id="retrySlow">정답이지만 느린 문제 재훈련</button></div></section>
-<section id="bank" class="view hidden"><div class="panel"><h2>내 문제은행</h2><p class="muted small">이 기기에 저장한 세트와 자체 제작 문제를 풀 수 있어요.</p><div id="setRows"></div></div><div class="panel"><h2>세트 생성·설정</h2><div class="flex"><label class="field">생성 날짜<input type="date" id="daySelect"></label><label class="field">제한 시간 (분)<input type="number" id="limitInput" min="5" max="180" value="60"></label><label class="field">모드<select id="modeSelect"><option value="exam">실전 모드</option><option value="practice">연습 모드</option></select></label><button class="primary" id="createSet">세트 시작</button></div><p class="notice">새 날짜를 선택하면 새로운 Seed로 50문제를 구성합니다. 날짜 기반 생성이므로 인터넷 없이도 사용할 수 있으며, 실제 GSAT 기출문제가 아닌 훈련용 생성 문제입니다.</p></div><div class="panel"><h2>직접 문제 세트 추가</h2><p class="small muted">JSON으로 1~50문항을 추가하세요. 선택지는 4개 또는 5개이며 정답 번호는 0부터 시작합니다.</p><textarea id="customJson" style="min-height:130px" placeholder='[{"type":"순서배열","question":"...","choices":["...","...","...","..."],"answer":0,"solution":"...","shortcut":"...","criterion":"..."}]'></textarea><div class="flex"><button id="uploadSet">세트 저장</button><span id="uploadFeedback" class="small muted"></span></div></div></section><div class="footer">개인 학습 도구 · 기록은 이 기기에 저장되며 Google 연결 시 동기화됩니다. 날짜별 세트는 기기에서 생성됩니다. 중요한 기록은 JSON으로 백업하세요.</div></main>
+<section id="bank" class="view hidden"><div class="panel"><div class="flex space"><h2>위포트 실전 모의고사</h2><button id="paperRefresh">목록 새로고침</button></div>
+<p class="small muted">수리 20문항 30분 · 추리 30문항 30분 · 목표 47/50<br>회차를 처음 열면 이 기기에 저장돼요. 외부 해설은 인터넷 연결이 필요해요.</p>
+<p id="paperStatus" role="status"></p><div id="paperList"></div>
+<details id="paperTools" hidden><summary>개인 문제지 관리</summary><p>내 계정에 회차 파일 추가 또는 교체</p><input id="papersUpload" type="file" multiple accept=".json"><p id="paperImport" role="status"></p></details></div><div class="panel"><h2>내 문제은행</h2><p class="muted small">이 기기에 저장한 세트와 자체 제작 문제를 풀 수 있어요.</p><div id="setRows"></div></div><div class="panel"><h2>세트 생성·설정</h2><div class="flex"><label class="field">생성 날짜<input type="date" id="daySelect"></label><label class="field">제한 시간 (분)<input type="number" id="limitInput" min="5" max="180" value="60"></label><label class="field">모드<select id="modeSelect"><option value="exam">실전 모드</option><option value="practice">연습 모드</option></select></label><button class="primary" id="createSet">세트 시작</button></div><p class="notice">새 날짜를 선택하면 새로운 Seed로 50문제를 구성합니다. 날짜 기반 생성이므로 인터넷 없이도 사용할 수 있으며, 실제 GSAT 기출문제가 아닌 훈련용 생성 문제입니다.</p></div><div class="panel"><h2>직접 문제 세트 추가</h2><p class="small muted">JSON으로 1~50문항을 추가하세요. 선택지는 4개 또는 5개이며 정답 번호는 0부터 시작합니다.</p><textarea id="customJson" style="min-height:130px" placeholder='[{"type":"순서배열","question":"...","choices":["...","...","...","..."],"answer":0,"solution":"...","shortcut":"...","criterion":"..."}]'></textarea><div class="flex"><button id="uploadSet">세트 저장</button><span id="uploadFeedback" class="small muted"></span></div></div></section><div class="footer">개인 학습 도구 · 기록은 이 기기에 저장되며 Google 연결 시 동기화됩니다. 날짜별 세트는 기기에서 생성됩니다. 중요한 기록은 JSON으로 백업하세요.</div></main>
 <script>
 'use strict';
 const KEY='gsat-integrated-v2',TYPES=['순서배열','자리배치','참·거짓','일대일 대응','조건분기','자료해석','조건추리','도식추리','언어논리','응용계산','언어추리','도형추리'];const dateFormatter = new Intl.DateTimeFormat('en-CA', {
@@ -134,16 +149,16 @@ function persistReview(){
   result.reason=session.reasons[qIndex];
   save();
 }
-function navigate(name){tab=name;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==name));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='home')renderHome();if(name==='records')renderRecords();if(name==='bank')renderSets()}
+function navigate(name){tab=name;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==name));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='home')renderHome();if(name==='records')renderRecords();if(name==='bank'){renderSets();if(!catalog.length||paperOwner!==paperUser())loadPapers();else drawPapers()}}
 function start(set,mode,subset,limit=db.limit*60){if(session&&!session.finished&&!confirm('진행 중인 세트가 있습니다. 새 세트를 시작하면 현재 미제출 답변은 사라집니다. 계속할까요?'))return;stopTimer();const qs=subset||set.questions;session={setId:set.id,title:subset?'재훈련 · '+set.title:set.title,mode,questions:qs,answers:Array(qs.length).fill(null),submitted:Array(qs.length).fill(false),times:Array(qs.length).fill(0),memo:Array(qs.length).fill(''),reasons:Array(qs.length).fill(''),limit,finished:false,paused:false,retraining:!!subset};elapsed=0;qIndex=0;lastTick=performance.now();tick=setInterval(tickTimer,250);navigate('solve');renderQ()}
-function tickTimer(){if(!session||session.finished||session.paused)return;const now=performance.now(),delta=(now-lastTick)/1000;lastTick=now;elapsed+=delta;if(!session.submitted[qIndex] && tab==='solve')session.times[qIndex]+=delta;updateTimer();if(session.mode==='exam'&&elapsed>=session.limit){elapsed=session.limit;finish(true)}}function stopTimer(){clearInterval(tick);tick=null}function togglePause(){if(!session||session.finished)return;session.paused=!session.paused;lastTick=performance.now();document.getElementById('pauseBtn').textContent=session.paused?'재개':'일시정지';if(session.mode==='exam'&&session.paused)alert('실전 모드 일시정지 상태입니다. 실전 재현을 위해 일시정지를 최소화하세요.');updateTimer()}
+function tickTimer(){if(session?.breakUntil){const left=session.breakUntil-Date.now();if(left<=0)resumePaper();else paperEl('breakTime').textContent=fmt(left/1000);return}if(!session||session.finished||session.paused)return;const now=performance.now(),delta=(now-lastTick)/1000;lastTick=now;elapsed+=delta;if(!session.submitted[qIndex] && tab==='solve')session.times[qIndex]+=delta;updateTimer();if(session.mode==='exam'&&elapsed>=session.limit){elapsed=session.limit;finish(true)}}function stopTimer(){clearInterval(tick);tick=null}function togglePause(){if(!session||session.finished)return;session.paused=!session.paused;lastTick=performance.now();document.getElementById('pauseBtn').textContent=session.paused?'재개':'일시정지';if(session.mode==='exam'&&session.paused)alert('실전 모드 일시정지 상태입니다. 실전 재현을 위해 일시정지를 최소화하세요.');updateTimer()}
 function updateTimer(){if(!session)return;document.getElementById('timer').textContent=session.mode==='exam'?fmt(session.limit-elapsed):fmt(elapsed);document.getElementById('qClock').textContent=`이 문항 ${fmt(session.times[qIndex])} · 목표 ${fmt(targets[session.questions[qIndex].type]||72)}`;document.getElementById('timer').className='timer'+(session.mode==='exam'&&session.limit-elapsed<=300?' bad':'')}
-function navigateQ(n){if(!session||n<0||n>=session.questions.length)return;tickTimer();qIndex=n;renderQ()}
-function renderQ(){if(!session)return;const s=session,q=s.questions[qIndex],show=s.finished||s.mode==='practice'&&s.submitted[qIndex];document.getElementById('modePill').textContent=s.mode==='exam'?'실전 모드':'연습 모드';document.getElementById('setTitle').textContent=s.title;const filled=s.answers.filter(x=>x!==null).length;document.getElementById('progressText').textContent=`${filled}/${s.questions.length}개 응답`;document.getElementById('progressFill').style.width=`${100*filled/s.questions.length}%`;document.getElementById('qType').textContent=q.type;document.getElementById('qNum').textContent=`문제 ${qIndex+1} / ${s.questions.length}`;document.getElementById('questionText').textContent=q.question;if(q.table){document.getElementById('questionText').insertAdjacentHTML('beforeend','<div style="overflow:auto"><table>'+q.table.map((row,j)=>'<tr>'+row.map(c=>'<'+(j?'td':'th')+'>'+esc(c)+'</'+(j?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>')}document.getElementById('qClock').title='목표 '+(targets[q.type]||72)+'초';document.getElementById('choices').innerHTML=q.choices.map((c,i)=>`<label class="choice"><input type="radio" name="answer" value="${i}" ${s.answers[qIndex]===i?'checked':''} ${show?'disabled':''}><span>${i+1}. ${esc(c)}</span></label>`).join('');document.querySelectorAll('input[name=answer]').forEach(input=>input.onchange=e=>{s.answers[qIndex]=+e.target.value;renderGrid();document.getElementById('progressText').textContent=`${s.answers.filter(x=>x!==null).length}/${s.questions.length}개 응답`;document.getElementById('progressFill').style.width=`${100*s.answers.filter(x=>x!==null).length/s.questions.length}%`});document.getElementById('memo').value=s.memo[qIndex];document.getElementById('reason').value=s.reasons[qIndex];document.getElementById('reasonArea').classList.toggle('hidden',!show||s.answers[qIndex]===q.answer);document.getElementById('qSubmit').classList.toggle('hidden',s.mode!=='practice'||show);document.getElementById('pauseBtn').textContent=s.paused?'재개':'일시정지';document.getElementById('pauseBtn').classList.toggle('hidden',!!s.finished);document.getElementById('finishBtn').disabled=s.finished;document.getElementById('finishBtn').textContent=s.finished?'제출 완료':'세트 제출';document.getElementById('answerBox').classList.toggle('hidden',!show);if(show)document.getElementById('answerBox').innerHTML=`<h3 class="${s.answers[qIndex]===q.answer?'good':'bad'}">${s.answers[qIndex]===q.answer?'정답':'오답 또는 미응답'} · 정답 ${q.answer+1}번</h3><h4>정답·근거</h4><p>${esc(q.solution)}</p><h4>실전 최단 풀이</h4><p>${esc(q.shortcut||q.solution)}</p><h4>시간 절약 핵심 판단 기준</h4><p>${esc(q.criterion||q.shortcut||q.solution)}</p><h4>내 풀이 비교</h4><p>${esc(s.memo[qIndex]||'메모가 없습니다.')}</p>`;document.getElementById('prevBtn').disabled=qIndex===0;document.getElementById('nextBtn').disabled=qIndex===s.questions.length-1;renderGrid();updateTimer()}
-function renderGrid(){let s=session;document.getElementById('numGrid').innerHTML=s.questions.map((q,i)=>`<button data-q="${i}" class="${i===qIndex?'active ':''}${s.answers[i]!==null?'answered ':''}${(s.finished||s.mode==='practice'&&s.submitted[i])&&s.answers[i]!==q.answer?'wrong':''}">${i+1}</button>`).join('');document.querySelectorAll('#numGrid button').forEach(b=>b.onclick=()=>navigateQ(+b.dataset.q))}
+function navigateQ(n){if(!session||n<0||n>=session.questions.length)return;tickTimer();if(blockedPaper(n))return;qIndex=n;renderQ();if(session.questions[n].paper)window.scrollTo(0,0)}
+function renderQ(){if(!session)return;const s=session,q=s.questions[qIndex],show=s.finished||s.mode==='practice'&&s.submitted[qIndex];document.getElementById('modePill').textContent=s.mode==='exam'?'실전 모드':'연습 모드';document.getElementById('setTitle').textContent=s.title;const filled=s.answers.filter(x=>x!==null).length;document.getElementById('progressText').textContent=`${filled}/${s.questions.length}개 응답`;document.getElementById('progressFill').style.width=`${100*filled/s.questions.length}%`;document.getElementById('qType').textContent=q.type;document.getElementById('qNum').textContent=`문제 ${qIndex+1} / ${s.questions.length}`;document.getElementById('questionText').textContent=q.question;if(q.table){document.getElementById('questionText').insertAdjacentHTML('beforeend','<div style="overflow:auto"><table>'+q.table.map((row,j)=>'<tr>'+row.map(c=>'<'+(j?'td':'th')+'>'+esc(c)+'</'+(j?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>')}document.getElementById('qClock').title='목표 '+(targets[q.type]||72)+'초';document.getElementById('choices').innerHTML=q.choices.map((c,i)=>`<label class="choice"><input type="radio" name="answer" value="${i}" ${s.answers[qIndex]===i?'checked':''} ${show?'disabled':''}><span>${i+1}. ${esc(c)}</span></label>`).join('');document.querySelectorAll('input[name=answer]').forEach(input=>input.onchange=e=>{s.answers[qIndex]=+e.target.value;renderGrid();document.getElementById('progressText').textContent=`${s.answers.filter(x=>x!==null).length}/${s.questions.length}개 응답`;document.getElementById('progressFill').style.width=`${100*s.answers.filter(x=>x!==null).length/s.questions.length}%`});document.getElementById('memo').value=s.memo[qIndex];document.getElementById('reason').value=s.reasons[qIndex];document.getElementById('reasonArea').classList.toggle('hidden',!show||s.answers[qIndex]===q.answer);document.getElementById('qSubmit').classList.toggle('hidden',s.mode!=='practice'||show);document.getElementById('pauseBtn').textContent=s.paused?'재개':'일시정지';document.getElementById('pauseBtn').classList.toggle('hidden',!!s.finished);document.getElementById('finishBtn').disabled=s.finished;document.getElementById('finishBtn').textContent=s.finished?'제출 완료':'세트 제출';document.getElementById('answerBox').classList.toggle('hidden',!show);if(show)document.getElementById('answerBox').innerHTML=`<h3 class="${s.answers[qIndex]===q.answer?'good':'bad'}">${s.answers[qIndex]===q.answer?'정답':'오답 또는 미응답'} · 정답 ${q.answer+1}번</h3><h4>정답·근거</h4><p>${esc(q.solution)}</p><h4>실전 최단 풀이</h4><p>${esc(q.shortcut||q.solution)}</p><h4>시간 절약 핵심 판단 기준</h4><p>${esc(q.criterion||q.shortcut||q.solution)}</p><h4>내 풀이 비교</h4><p>${esc(s.memo[qIndex]||'메모가 없습니다.')}</p>`;document.getElementById('prevBtn').disabled=qIndex===0;document.getElementById('nextBtn').disabled=qIndex===s.questions.length-1;renderGrid();paintPaper(s,q,show);updateTimer()}
+function renderGrid(){let s=session;document.getElementById('numGrid').innerHTML=s.questions.map((q,i)=>`<button data-q="${i}" ${blockedPaper(i)?"disabled":""} class="${i===qIndex?'active ':''}${s.answers[i]!==null?'answered ':''}${(s.finished||s.mode==='practice'&&s.submitted[i])&&s.answers[i]!==q.answer?'wrong':''}">${i+1}</button>`).join('');document.querySelectorAll('#numGrid button').forEach(b=>b.onclick=()=>navigateQ(+b.dataset.q))}
 function submitQuestion(){if(!session||session.mode!=='practice'||session.submitted[qIndex])return;if(session.answers[qIndex]===null){alert('답을 선택한 뒤 제출하세요.');return}tickTimer();session.submitted[qIndex]=true;renderQ()}
-function finish(auto=false){if(!session||session.finished)return;if(!auto){tickTimer();if(session.finished)return;}const s=session;const missed=s.answers.filter(a=>a===null).length;if(missed&&!auto&&!confirm(`미응답 ${missed}문항이 있습니다. 제출할까요?`))return;stopTimer();s.finished=true;const correct=s.questions.reduce((n,q,i)=>n+(s.answers[i]===q.answer),0);db.history.unshift({id:'h'+Date.now()+Math.floor(Math.random()*10000),setId:s.setId,title:s.title,limit:s.limit,date:new Date().toISOString(),mode:s.mode,retraining:s.retraining,total:s.questions.length,correct,elapsed:Math.round(elapsed),results:s.questions.map((q,i)=>({question:q,type:q.type,answer:s.answers[i],time:Math.round(s.times[i]),reason:s.reasons[i]||'',memo:s.memo[i],submitted:s.submitted[i]}))});s.recordId=db.history[0].id;save();renderQ();alert(`제출 완료: ${correct}/${s.questions.length}문제 정답 (${(correct/s.questions.length*100).toFixed(1)}%)\n${isMock({total:s.questions.length,retraining:s.retraining,setId:s.setId})?(correct>=47?'목표 달성':'목표 미달 (47개 이상 필요)'):'훈련 결과 저장'}\n총 소요 시간 ${fmt(elapsed)}`);navigate('records')}
-function isMock(h){return h.total===50 && !h.retraining && (/^v[23]:.*:통합:50$/.test(h.setId)||h.setId.startsWith('date:'));}
+function finish(auto=false){if(!session||session.finished)return;if(session.breakUntil)return;if(!auto){tickTimer();if(session.finished||session.breakUntil)return;}if(paperTimed()&&!session.mathDone)return nextPaperPart(auto);const s=session;const missed=s.answers.filter(a=>a===null).length;if(missed&&!auto&&!confirm(`미응답 ${missed}문항이 있습니다. 제출할까요?`))return;stopTimer();s.finished=true;const correct=s.questions.reduce((n,q,i)=>n+(s.answers[i]===q.answer),0);db.history.unshift({id:'h'+Date.now()+Math.floor(Math.random()*10000),setId:s.setId,title:s.title,limit:s.limit,date:new Date().toISOString(),mode:s.mode,retraining:s.retraining,total:s.questions.length,correct,elapsed:Math.round(elapsed),results:s.questions.map((q,i)=>({question:q,type:q.type,answer:s.answers[i],time:Math.round(s.times[i]),reason:s.reasons[i]||'',memo:s.memo[i],submitted:s.submitted[i]}))});s.recordId=db.history[0].id;save();renderQ();alert(`제출 완료: ${correct}/${s.questions.length}문제 정답 (${(correct/s.questions.length*100).toFixed(1)}%)\n${isMock({total:s.questions.length,retraining:s.retraining,setId:s.setId})?(correct>=47?'목표 달성':'목표 미달 (47개 이상 필요)'):'훈련 결과 저장'}\n총 소요 시간 ${fmt(elapsed)}`);navigate('records')}
+function isMock(h){return h.total===50 && !h.retraining && (/^v[23]:.*:통합:50$/.test(h.setId)||h.setId.startsWith('date:')||h.setId.startsWith('wp-'));}
 function renderHome(){const recent=db.history.find(h=>isMock(h));document.getElementById('recentAccuracy').textContent=recent?`${(recent.correct/50*100).toFixed(0)}%`:'—';document.getElementById('recentTime').textContent=recent?fmt(recent.elapsed/50):'—';document.getElementById('doneCount').textContent=db.history.filter(h=>isMock(h)).length;const done=db.history.some(h=>isMock(h) && [`v3:${today()}:통합:50`,`v2:${today()}:통합:50`,`date:${today()}`].includes(h.setId));document.getElementById('todayState').textContent=done?'오늘 푼 기록 있음':'오늘 미완료';const stats=statsByType();document.getElementById('homeWeak').innerHTML=stats.length?stats.slice().sort((a,b)=>a.acc-b.acc).slice(0,3).map(s=>`<div class="chart"><label>${esc(s.type)}</label><div class="bar"><div class="fill" style="width:${s.acc}%"></div></div><strong>${s.acc.toFixed(0)}%</strong></div>`).join(''):'50문제 세트를 완료하면 정답률이 낮은 유형부터 표시합니다.'}
 function statsByType(){const all=db.history.filter(h=>!h.retraining).flatMap(h=>h.results||[]);return TYPES.map(type=>{const arr=all.filter(x=>x.type===type),correct=arr.filter(x=>x.answer===x.question.answer).length;return{type,n:arr.length,correct,acc:arr.length?100*correct/arr.length:0,avg:arr.length?arr.reduce((a,b)=>a+b.time,0)/arr.length:0}}).filter(s=>s.n)}
 function renderRecords(){const ss=statsByType();document.getElementById('typeStats').innerHTML=ss.length?`<div style="overflow:auto"><table><thead><tr><th>유형</th><th>풀이 수</th><th>정답</th><th>정답률</th><th>평균 소요</th><th>목표 시간</th></tr></thead><tbody>${ss.map(s=>`<tr><td>${esc(s.type)}</td><td>${s.n}</td><td>${s.correct}</td><td class="${s.acc>=94?'good':'bad'}">${s.acc.toFixed(1)}%</td><td>${fmt(s.avg)}</td><td>${fmt(targets[s.type]||72)}</td></tr>`).join('')}</tbody></table></div>`:'아직 완료한 문제가 없습니다.';document.getElementById('weakList').innerHTML=ss.length?ss.slice().sort((a,b)=>a.acc-b.acc||b.avg-a.avg).map(s=>`<div class="chart"><label>${esc(s.type)}</label><div class="bar"><div class="fill" style="width:${s.acc}%"></div></div><strong>${s.acc.toFixed(0)}%</strong></div>`).join(''):'학습 기록 없음';const reasons=Object.create(null);for(const h of db.history)for(const p of h.results||[])if(p.answer!==p.question.answer){const reason=p.reason||'미분류';reasons[reason]=(reasons[reason]||0)+1}document.getElementById('reasonList').innerHTML=Object.entries(reasons).length?Object.entries(reasons).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="flex space" style="margin:9px 0"><span>${esc(k)}</span><b>${v}건</b></div>`).join(''):'오답 기록 없음';document.getElementById('historyRows').innerHTML=db.history.map((h,i)=>`<tr><td>${new Date(h.date).toLocaleString('ko-KR')}</td><td>${esc(h.title)}</td><td>${h.mode==='exam'?'실전':'연습'}${h.retraining?'·재훈련':''}</td><td>${h.correct}/${h.total}</td><td>${(100*h.correct/h.total).toFixed(1)}%</td><td>${fmt(h.elapsed)}</td><td class="${isMock(h)?(h.correct>=47?'good':'bad'):''}">${isMock(h)?(h.correct>=47?'달성':'미달'):'—'}</td><td><button class="mini" data-review="${i}">해설·메모</button> <button class="mini" data-repeat="${i}">다시 풀기</button></td></tr>`).join('')||'<tr><td colspan="8">기록이 없습니다.</td></tr>';document.querySelectorAll('[data-repeat]').forEach(b=>b.onclick=()=>{
@@ -178,7 +193,7 @@ for(const h of db.history){
     if(slow ? correct && p.time>(targets[p.type]||72) : !correct)wrong.push(p.question);
   }
 }if(!wrong.length){alert(slow?'재훈련할 느린 정답이 없습니다.':'재훈련할 오답이 없습니다.');return}start({id:'review',title:slow?'느린 정답':'오답',questions:wrong},'practice',wrong)}
-function renderSets(){const ids=new Set([...db.custom.map(c=>c.id),pilot.id,makeSet(today()).id,...db.history.map(h=>h.setId)]);document.getElementById('setRows').innerHTML=[...ids].filter(id=>getSet(id)).map(id=>{const s=getSet(id);return `<div class="flex space" style="padding:12px;border-bottom:1px solid var(--line)"><div><b>${esc(s.title)}</b><div class="small muted">${s.questions.length}문제 · 완료 기록 ${db.history.filter(h=>h.setId===id&&!h.retraining).length}회</div></div><div class="flex"><button data-play="${esc(id)}" data-mode="practice">연습</button><button data-play="${esc(id)}" data-mode="exam">실전</button></div></div>`}).join('');document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>start(getSet(b.dataset.play),b.dataset.mode))}
+function renderSets(){const ids=new Set([...db.custom.map(c=>c.id),pilot.id,makeSet(today()).id,...db.history.map(h=>h.setId)]);document.getElementById('setRows').innerHTML=[...ids].filter(id=>!id.startsWith('wp-')&&getSet(id)).map(id=>{const s=getSet(id);return `<div class="flex space" style="padding:12px;border-bottom:1px solid var(--line)"><div><b>${esc(s.title)}</b><div class="small muted">${s.questions.length}문제 · 완료 기록 ${db.history.filter(h=>h.setId===id&&!h.retraining).length}회</div></div><div class="flex"><button data-play="${esc(id)}" data-mode="practice">연습</button><button data-play="${esc(id)}" data-mode="exam">실전</button></div></div>`}).join('');document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>start(getSet(b.dataset.play),b.dataset.mode))}
 function validateQuestions(questions) {
   if (!Array.isArray(questions) || questions.length < 1 || questions.length > 50) {
     throw Error('한 세트에 1~50문항을 넣어주세요.');
@@ -218,6 +233,207 @@ function uploadSet() {
   }
 }
 async function importData(e){const file=e.target.files[0];if(!file)return;try{const x=JSON.parse(await file.text());if(!Array.isArray(x.history)||!Array.isArray(x.custom))throw Error('형식 오류');if(confirm('현재 기록을 가져온 파일로 교체합니다. 계속할까요?')){db={history:x.history,custom:x.custom,limit:Number(x.limit)||60};save();renderHome();renderRecords();renderSets();alert('기록을 가져왔습니다.')}}catch(err){alert('파일 오류: '+err.message)}e.target.value=''}
+
+// Exam metadata is separate from image data and from ordinary attempt sync.
+const paperEl=id=>document.getElementById(id);
+const paperUser=()=>localStorage.getItem('gsat-sync-user');
+const paperStatus=paperEl('paperStatus');
+let catalog=[],paperOwner='',cachedPapers=new Set(),paperLoad,cacheDB;
+function paperCache(id,value,owner=paperUser()){
+  if(!owner)return Promise.reject(Error('Google 연결이 필요해요.'));
+  cacheDB??=new Promise((resolve,reject)=>{
+    const req=indexedDB.open('gsat-papers-1',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('papers');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return cacheDB.then(database=>new Promise((resolve,reject)=>{
+    const tx=database.transaction('papers',value===undefined?'readonly':'readwrite');
+    const store=tx.objectStore('papers'),key=owner+'/'+id;
+    const req=value===undefined?store.get(key):store.put(value,key);
+    tx.oncomplete=()=>resolve(req.result);
+    tx.onabort=()=>reject(tx.error);
+  }));
+}
+async function paperCloud(owner){
+  const {auth,storeSDK:f,store}=await getClient();
+  if(!owner||owner!==auth.currentUser?.uid||paperUser()!==owner)throw Error('홈에서 Google 계정을 연결해 주세요.');
+  const collection=f.collection(store,'personal',owner,'papers');
+  return {f,store,collection,ref:key=>f.doc(collection,key)};
+}
+async function paperRange(owner,prefix){
+  const {f,collection}=await paperCloud(owner);
+  const result=await f.getDocs(f.query(collection,f.where(f.documentId(),'>=',prefix),f.where(f.documentId(),'<',prefix+'~')));
+  return result.docs.map(d=>d.data().payload);
+}
+function drawPapers(){
+  const list=paperEl('paperList');list.replaceChildren();
+  paperEl('paperTools').hidden=!paperUser();
+  if(!paperUser()||paperOwner!==paperUser())return;
+  for(const p of catalog){
+    const last=db.history.find(h=>h.setId===p.id&&!h.retraining);
+    const row=document.createElement('div');row.className='flex space paperRow';
+    row.innerHTML='<div><b>'+esc(p.title)+'</b><div class="small muted">'+(last?'최근 '+last.correct+'/50 · ':'')+(cachedPapers.has(p.id)?'기기 저장됨':p.count+'쪽')+'</div></div><div class="flex"><button>저장</button><button>연습</button><button class="primary">실전</button></div>';
+    row.querySelectorAll('button').forEach((btn,n)=>{
+      if(!n)btn.hidden=cachedPapers.has(p.id);
+      btn.onclick=async()=>{
+        btn.disabled=true;const text=btn.textContent;btn.textContent='준비 중…';
+        try{
+          await ensurePaper(p);
+          if(tab==='bank'&&paperOwner===paperUser()&&n)start(paperSet(p),n===1?'practice':'exam',null,1800);
+          drawPapers();
+        }catch(e){alert('문제지를 열 수 없어요. '+e.message)}
+        finally{btn.disabled=false;btn.textContent=text}
+      };
+    });
+    list.append(row);
+  }
+}
+async function loadPapers(){
+  const uid=paperUser();paperOwner=uid;
+  catalog=[];cachedPapers.clear();drawPapers();
+  if(!uid){paperStatus.textContent='홈에서 Google로 연결하면 개인 회차가 표시돼요.';return}
+  paperStatus.textContent='회차 확인 중…';
+  const display=async rows=>{
+    if(uid!==paperUser())return;
+    catalog=rows.sort((a,b)=>b.id[3]-a.id[3]||a.id.localeCompare(b.id));
+    const flags=await Promise.all(catalog.map(p=>paperCache('ready-'+p.id).catch(()=>0)));
+    cachedPapers=new Set(catalog.filter((p,i)=>flags[i]===p.revision).map(p=>p.id));
+    paperStatus.textContent=catalog.length?catalog.length+'회 · '+catalog.length*50+'문항':'저장된 회차가 없어요.';
+    drawPapers();
+  };
+  const local=await paperCache('index').catch(()=>null);
+  if(local)await display(local);
+  try{
+    if(!navigator.onLine)throw Error('오프라인');
+    const rows=(await paperRange(uid,'meta-')).map(s=>JSON.parse(s));
+    await display(rows);await paperCache('index',rows,uid);
+  }catch(e){paperStatus.textContent=local?local.length+'회 · 기기 저장 목록 사용 중':'목록 확인 실패 · '+e.message}
+}
+const pageKey=(p,i)=>p.id+'-'+p.revision+'-'+String(i).padStart(3,'0');
+async function ensurePaper(p){
+  const uid=paperUser();
+  if(await paperCache('ready-'+p.id)===p.revision)return;
+  const images=await paperRange(uid,p.id+'-'+p.revision+'-');
+  if(images.length!==p.count||!images.every(x=>x.startsWith('data:image/webp;base64,')))throw Error('저장된 페이지 수를 확인해 주세요.');
+  await Promise.all(images.map((img,i)=>paperCache(pageKey(p,i),img,uid)));
+  await paperCache('ready-'+p.id,p.revision,uid);cachedPapers.add(p.id);
+}
+function paperSet(p){
+  return {id:p.id,title:'위포트 '+p.title,questions:p.items.map(([type,answer,link,pages],i)=>({
+    id:p.id+'-'+i,paper:p.id,revision:p.revision,count:p.count,pages,link,type,answer,
+    question:(i<20?'수리논리 '+(i+1):'추리 '+(i-19))+'번',choices:['','','','',''],solution:'정답 '+(answer+1)+'번'
+  }))};
+}
+paperEl('paperRefresh').onclick=loadPapers;
+paperEl('papersUpload').onchange=async function(){
+  const uid=paperUser(),status=paperEl('paperImport'),files=Array.from(this.files);
+  this.disabled=true;
+  try{
+    const {f,ref,store}=await paperCloud(uid);
+    let done=0;
+    for(const file of files){
+      const {images,...p}=JSON.parse(await file.text());
+      if(!/^wp-[1-7]-[1-4]$/.test(p.id)||!Array.isArray(images)||images.length!==p.count||!images.length||
+        !images.every(x=>/^data:image\/webp;base64,/.test(x)&&x.length<980000)||
+        p.items.length!==50||!p.items.every(([t,a,l,ps])=>typeof t==='string'&&Number.isInteger(a)&&a>=0&&a<5&&/^[\w-]+$/.test(l)&&ps.length&&ps.every(n=>Number.isInteger(n)&&images[n])))throw Error('회차 형식 확인 필요');
+      const revision=p.revision=file.lastModified;
+      const jobs=[];let bytes=0;
+      images.forEach((payload,i)=>{
+        if(!jobs.length||bytes+payload.length>2100000){jobs.push([]);bytes=0}
+        jobs.at(-1).push([pageKey(p,i),payload]);bytes+=payload.length;
+      });
+      let pages=0;
+      const progress=()=>status.textContent=done+'/'+files.length+'회 저장 · '+p.title+' · '+pages+'/'+p.count+'쪽';
+      progress();
+      async function worker(){
+        while(jobs.length){
+          const group=jobs.shift();
+          for(let attempt=0;;attempt++){
+            const batch=f.writeBatch(store);
+            for(const [key,payload] of group)batch.set(ref(key),{payload,revision});
+            try{await batch.commit();break}catch(e){
+              if(attempt>=2)throw e;
+              await new Promise(r=>setTimeout(r,1200*(attempt+1)));
+            }
+          }
+          pages+=group.length;progress();
+        }
+      }
+      await Promise.all([worker(),worker(),worker()]);
+      await f.setDoc(ref('meta-'+p.id),{payload:JSON.stringify(p),revision});done++;progress();
+    }
+    status.textContent=done+'회 저장 완료';await loadPapers();
+  }catch(e){status.textContent+=' · 오류 '+e.message}
+  finally{this.value='';this.disabled=false}
+};
+
+function paperTimed(){
+  return session&&!session.finished&&session.mode==='exam'&&!session.retraining&&session.setId.startsWith('wp-');
+}
+function blockedPaper(i){
+  return paperTimed()&&(session.breakUntil||((i<20)!==!session.mathDone));
+}
+function nextPaperPart(auto){
+  const s=session;
+  if(!auto&&!confirm('수리를 제출하면 돌아갈 수 없어요. 추리로 넘어갈까요?'))return;
+  s.mathDone=true;s.mathTime=elapsed;s.limit=elapsed+1800;
+  s.breakUntil=Date.now()+300000;s.paused=false;
+  qIndex=20;renderQ();window.scrollTo(0,0);
+}
+function resumePaper(){
+  session.breakUntil=0;lastTick=performance.now();renderQ();
+}
+function paintPaper(s,q,show){
+  const choices=paperEl('choices'),text=paperEl('questionText'),finish=paperEl('finishBtn');
+  choices.classList.toggle('paperChoices',!!q.paper);
+  paperEl('solve').classList.toggle('withPaper',!!q.paper);
+  paperEl('paperBreak').hidden=!s.breakUntil;
+  if(!q.paper)return;
+  if(paperTimed()){
+    finish.textContent=s.mathDone?'추리 제출':'수리 제출';
+    paperEl('prevBtn').disabled||=qIndex===20;
+    paperEl('nextBtn').disabled||=qIndex===19;
+  }
+  choices.querySelectorAll('span').forEach((el,i)=>el.textContent=i+1);
+  if(show){
+    const box=paperEl('answerBox');
+    box.replaceChildren(box.querySelector('h3'));
+    if(/^[\w-]+$/.test(q.link)){
+      const link=document.createElement('a');
+      link.target='_blank';link.rel='noopener noreferrer';link.href='https://vo.la/'+q.link;link.textContent='위포트 해설 열기 ↗';box.append(link);
+    }
+  }
+  const p={id:q.paper,count:q.count,revision:q.revision};
+  const holder=document.createElement('div');holder.className='paperView';text.append(holder);
+  let request=0;
+  async function display(pages){
+    const n=++request;
+    holder.textContent='문제지 불러오는 중…';
+    try{
+      await ensurePaper(p);
+      const urls=await Promise.all(pages.map(i=>paperCache(pageKey(p,i))));
+      if(n!==request)return;
+      holder.replaceChildren();
+      for(const url of urls){
+        if(!url?.startsWith('data:image/webp;base64,'))throw Error('기기 저장본을 확인해 주세요.');
+        const img=document.createElement('img');img.alt=q.question+' 문제지';img.src=url;
+        img.onclick=()=>img.classList.toggle('zoomed');holder.append(img);
+      }
+      const tools=document.createElement('div');tools.className='flex';
+      for(const [label,i] of [['앞쪽',pages[0]-1],['해당 문항',null],['뒤쪽',pages.at(-1)+1]]){
+        const b=document.createElement('button');b.textContent=label;
+        b.disabled=i!==null&&(i<0||i>=p.count||(paperTimed()&&(s.mathDone?i<s.questions[20].pages[0]:i>=s.questions[20].pages[0])));
+        b.onclick=()=>display(i===null?q.pages:[i]);tools.append(b);
+      }
+      holder.append(tools);holder.scrollTop=holder.scrollLeft=0;
+    }catch(e){holder.textContent='문제지 로드 실패 · '+e.message}
+  }
+  display(q.pages);
+}
+paperEl('resumePaper').onclick=resumePaper;
+paperEl('openPapers').onclick=()=>{navigate('bank');window.scrollTo(0,0)};
+
 init();
 const cloudStatus = document.getElementById('cloudStatus');
 const connectButton = document.getElementById('connectCloud');
@@ -298,7 +514,7 @@ async function syncBank(interactive) {
     const uid = auth.currentUser.uid;
     const root = storeSDK.doc(store, 'personal', uid);
     await storeSDK.getDoc(root);
-    localStorage.setItem('gsat-sync-user', uid);
+    localStorage.setItem('gsat-sync-user', uid);if(paperOwner!==uid)loadPapers();
     cloudStatus.textContent = '문제와 기록 동기화 중…';
     const groups = [['custom','sets'], ['history','history']];
     const snapshots = await Promise.all(groups.map(([,name]) =>
@@ -354,7 +570,7 @@ async function syncBank(interactive) {
 connectButton.onclick = () => syncBank(true);
 disconnectButton.onclick = async () => {
   if (!confirm('이 기기의 문제와 기록은 유지하고 자동 동기화를 중지할까요?')) return;
-  localStorage.removeItem('gsat-sync-user');
+  localStorage.removeItem('gsat-sync-user');loadPapers();
   clearTimeout(syncTimer);
   const client = await getClient();
   await client.authSDK.signOut(client.auth);

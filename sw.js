@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'gsat-trainer:' + scope.pathname;
-const cacheName = cachePrefix + ':v3';
+const cacheName = cachePrefix + ':v4';
 const assets = new Set([
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'
