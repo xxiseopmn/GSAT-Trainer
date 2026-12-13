@@ -279,10 +279,10 @@ function drawPapers(){
       btn.onclick=async()=>{
         btn.disabled=true;const text=btn.textContent;btn.textContent='준비 중…';
         try{
-          await ensurePaper(p);
+          await ensurePaper(p,(done,total)=>{btn.textContent=done+'/'+total+'쪽'});
           if(tab==='bank'&&paperOwner===paperUser()&&n)start(paperSet(p),n===1?'practice':'exam',null,1800);
           drawPapers();
-        }catch(e){alert('문제지를 열 수 없어요. '+e.message)}
+        }catch(e){paperStatus.textContent=p.title+' · 저장 중단 · '+e.message+' · 다시 누르면 저장한 쪽부터 이어받아요.'}
         finally{btn.disabled=false;btn.textContent=text}
       };
     });
@@ -311,12 +311,42 @@ async function loadPapers(){
   }catch(e){paperStatus.textContent=local?local.length+'회 · 기기 저장 목록 사용 중':'목록 확인 실패 · '+e.message}
 }
 const pageKey=(p,i)=>p.id+'-'+p.revision+'-'+String(i).padStart(3,'0');
-async function ensurePaper(p){
+async function ensurePaper(p,progress){
   const uid=paperUser();
   if(await paperCache('ready-'+p.id)===p.revision)return;
-  const images=await paperRange(uid,p.id+'-'+p.revision+'-');
-  if(images.length!==p.count||!images.every(x=>x.startsWith('data:image/webp;base64,')))throw Error('저장된 페이지 수를 확인해 주세요.');
-  await Promise.all(images.map((img,i)=>paperCache(pageKey(p,i),img,uid)));
+  const {f,collection}=await paperCloud(uid);
+  const ranges=[];
+  let done=0;
+  for(let i=0;i<p.count;i+=10)ranges.push([i,Math.min(p.count,i+10)]);
+  async function readPages(){
+    while(ranges.length){
+      const [lo,hi]=ranges.shift();
+      const keys=Array.from({length:hi-lo},(_,i)=>pageKey(p,i+lo));
+      const valid=x=>typeof x==='string'&&x.startsWith('data:image/webp;base64,');
+      const local=await Promise.all(keys.map(k=>paperCache(k,undefined,uid)));
+      if(!local.every(valid)){
+        const q=f.query(collection,f.where(f.documentId(),'>=',keys[0]),f.where(f.documentId(),'<=',keys.at(-1)));
+        for(let attempt=0;;attempt++){
+          if(paperUser()!==uid)throw Error('계정 연결이 변경됐어요.');
+          try{
+            const {docs}=await f.getDocs(q);
+            if(docs.length!==keys.length||docs.some((d,i)=>d.id!==keys[i]||!valid(d.data().payload)))
+              throw Error((lo+1)+'~'+hi+'쪽을 확인해 주세요.');
+            await Promise.all(docs.map(d=>paperCache(d.id,d.data().payload,uid)));
+            break;
+          }catch(e){
+            if(attempt>=2||!navigator.onLine||e.name==='QuotaExceededError'||e.code==='permission-denied')throw e;
+            await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));
+          }
+        }
+      }
+      done+=keys.length;
+      if(progress)progress(done,p.count);
+    }
+  }
+  const results=await Promise.allSettled([readPages(),readPages()]);
+  const failure=results.find(r=>r.status==='rejected');
+  if(failure)throw failure.reason;
   await paperCache('ready-'+p.id,p.revision,uid);cachedPapers.add(p.id);
 }
 function paperSet(p){
