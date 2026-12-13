@@ -239,7 +239,18 @@ const paperEl=id=>document.getElementById(id);
 const paperUser=()=>localStorage.getItem('gsat-sync-user');
 const paperStatus=paperEl('paperStatus');
 let catalog=[],paperOwner='',cachedPapers=new Set(),paperLoad,cacheDB;
-function paperCache(id,value,owner=paperUser()){
+const temporaryPages=new Map(),temporarySets=new Set();
+function temporaryKey(p,uid=paperUser()){return uid+'/'+p.id+'-'+p.revision}
+async function paperCache(id,value,owner=paperUser()){
+  const key=owner+'/'+id;
+  if(value===undefined&&temporaryPages.has(key))return temporaryPages.get(key);
+  try{return await persistentPaper(id,value,owner)}
+  catch(error){
+    if(!owner||value===undefined||typeof value!=='string'||!value.startsWith('data:image/webp;base64,'))throw error;
+    temporaryPages.set(key,value);
+  }
+}
+function persistentPaper(id,value,owner){
   if(!owner)return Promise.reject(Error('Google 연결이 필요해요.'));
   cacheDB??=new Promise((resolve,reject)=>{
     const req=indexedDB.open('gsat-papers-1',1);
@@ -273,16 +284,16 @@ function drawPapers(){
   for(const p of catalog){
     const last=db.history.find(h=>h.setId===p.id&&!h.retraining);
     const row=document.createElement('div');row.className='flex space paperRow';
-    row.innerHTML='<div><b>'+esc(p.title)+'</b><div class="small muted">'+(last?'최근 '+last.correct+'/50 · ':'')+(cachedPapers.has(p.id)?'기기 저장됨':p.count+'쪽')+'</div></div><div class="flex"><button>저장</button><button>연습</button><button class="primary">실전</button></div>';
+    row.innerHTML='<div><b>'+esc(p.title)+'</b><div class="small muted">'+(last?'최근 '+last.correct+'/50 · ':'')+(cachedPapers.has(p.id)?'기기 저장됨':temporarySets.has(temporaryKey(p))?'이 탭에서만 이용 가능 · 기기 저장 실패':p.count+'쪽')+'</div></div><div class="flex"><button>저장</button><button>연습</button><button class="primary">실전</button></div>';
     row.querySelectorAll('button').forEach((btn,n)=>{
-      if(!n)btn.hidden=cachedPapers.has(p.id);
+      if(!n)btn.hidden=cachedPapers.has(p.id)||temporarySets.has(temporaryKey(p));
       btn.onclick=async()=>{
         btn.disabled=true;const text=btn.textContent;btn.textContent='준비 중…';
         try{
           await ensurePaper(p,(done,total)=>{btn.textContent=done+'/'+total+'쪽'});
           if(tab==='bank'&&paperOwner===paperUser()&&n)start(paperSet(p),n===1?'practice':'exam',null,1800);
           drawPapers();
-        }catch(e){paperStatus.textContent=p.title+' · 저장 중단 · '+e.message+' · 다시 누르면 저장한 쪽부터 이어받아요.'}
+        }catch(e){paperStatus.textContent=p.title+' · 저장 중단 · '+(e.message||e.code||e.name)+' · 다시 누르면 저장한 쪽부터 이어받아요.'}
         finally{btn.disabled=false;btn.textContent=text}
       };
     });
@@ -313,7 +324,7 @@ async function loadPapers(){
 const pageKey=(p,i)=>p.id+'-'+p.revision+'-'+String(i).padStart(3,'0');
 async function ensurePaper(p,progress){
   const uid=paperUser();
-  if(await paperCache('ready-'+p.id)===p.revision)return;
+  if(temporarySets.has(temporaryKey(p,uid))||await paperCache('ready-'+p.id)===p.revision)return;
   const {f,collection}=await paperCloud(uid);
   const ranges=[];
   let done=0;
@@ -347,7 +358,11 @@ async function ensurePaper(p,progress){
   const results=await Promise.allSettled([readPages(),readPages()]);
   const failure=results.find(r=>r.status==='rejected');
   if(failure)throw failure.reason;
-  await paperCache('ready-'+p.id,p.revision,uid);cachedPapers.add(p.id);
+  if(Array.from({length:p.count},(_,i)=>uid+'/'+pageKey(p,i)).some(key=>temporaryPages.has(key))){
+    temporarySets.add(temporaryKey(p,uid));return;
+  }
+  try{await paperCache('ready-'+p.id,p.revision,uid);cachedPapers.add(p.id)}
+  catch{temporarySets.add(temporaryKey(p,uid))}
 }
 function paperSet(p){
   return {id:p.id,title:'위포트 '+p.title,questions:p.items.map(([type,answer,link,pages],i)=>({
@@ -600,7 +615,7 @@ async function syncBank(interactive) {
 connectButton.onclick = () => syncBank(true);
 disconnectButton.onclick = async () => {
   if (!confirm('이 기기의 문제와 기록은 유지하고 자동 동기화를 중지할까요?')) return;
-  localStorage.removeItem('gsat-sync-user');loadPapers();
+  localStorage.removeItem('gsat-sync-user');temporaryPages.clear();temporarySets.clear();loadPapers();
   clearTimeout(syncTimer);
   const client = await getClient();
   await client.authSDK.signOut(client.auth);
